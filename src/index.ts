@@ -1,9 +1,11 @@
-import { CommandsRegistry, handlerLogin, registerCommand, runCommand } from "./commands/commands.js";
-import {readConfig, setUser } from "./config.js";
+import { CommandsRegistry, registerCommand, runCommand } from "./commands/commands.js";
+import { handlerLogin } from "./commands/handlerLogin.js";
+import { handlerRegister } from "./commands/handlerRegister.js";
 
-function main() {
+async function main() {
     const commandsRegistry: CommandsRegistry = {};
     registerCommand(commandsRegistry, 'login', handlerLogin);
+    registerCommand(commandsRegistry, 'register', handlerRegister);
     const input = process.argv;
 
     if (input.length === 2) {
@@ -15,7 +17,7 @@ function main() {
     const args: string[] = input.slice(3);
 
     try {
-        runCommand(commandsRegistry, command, ...args);
+        await runCommand(commandsRegistry, command, ...args);
     }
     catch (error) {
         if (error instanceof Error) {
@@ -24,6 +26,7 @@ function main() {
         }
     }
 
+    process.exit(0);
 }
 
 main();
