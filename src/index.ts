@@ -1,11 +1,13 @@
 import { CommandsRegistry, registerCommand, runCommand } from "./commands/commands.js";
-import { handlerLogin } from "./commands/handlerLogin.js";
-import { handlerRegister } from "./commands/handlerRegister.js";
+import { handlerLogin, handlerRegister, handlerUsers } from "./commands/users.js";
+import { handlerReset } from "./commands/handlerReset.js";
 
 async function main() {
     const commandsRegistry: CommandsRegistry = {};
     registerCommand(commandsRegistry, 'login', handlerLogin);
     registerCommand(commandsRegistry, 'register', handlerRegister);
+    registerCommand(commandsRegistry, 'reset', handlerReset);
+    registerCommand(commandsRegistry, 'users', handlerUsers);
     const input = process.argv;
 
     if (input.length === 2) {
