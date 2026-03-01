@@ -8,6 +8,13 @@
       "when": 1772221183830,
       "tag": "0000_dapper_whirlwind",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1772348945833,
+      "tag": "0001_spooky_thaddeus_ross",
+      "breakpoints": true
     }
   ]
 }
