@@ -1,6 +1,6 @@
 import { readConfig } from "src/config.js";
-import { createFeed } from "src/lib/db/queries/feeds.js";
-import { getUserByName } from "src/lib/db/queries/users.js";
+import { createFeed, getAllFeeds } from "src/lib/db/queries/feeds.js";
+import { getUserById, getUserByName } from "src/lib/db/queries/users.js";
 import { Feed, User } from "src/lib/db/schema.js";
 
 export async function handlerAddFeed(cmdName: string, ...args: string[]) {
@@ -26,6 +26,19 @@ export async function handlerAddFeed(cmdName: string, ...args: string[]) {
 
     console.log(`Feed ${result.name} added to ${user.name}`);
     printFeed(result, user);
+}
+
+export async function handlerFeeds(cmdName: string, ...args: string[]) {
+    const feeds = await getAllFeeds();
+
+    if (feeds.length === 0) {
+        throw new Error("No feeds found");
+    }
+
+    for (let feed of feeds) {
+        const user = await getUserById(feed.userId);
+        console.log(`* ${feed.name} - ${feed.url} - ${user.name}`)
+    }
 }
 
 function printFeed(feed: Feed, user: User) {
