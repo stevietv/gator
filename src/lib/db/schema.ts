@@ -37,3 +37,4 @@ export const feedFollows = pgTable("feed_follows", {
 
 export type User = typeof users.$inferSelect;
 export type Feed = typeof feeds.$inferSelect;
+export type FeedFollows = typeof feedFollows.$inferSelect;

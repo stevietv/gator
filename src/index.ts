@@ -2,7 +2,7 @@ import { CommandsRegistry, registerCommand, runCommand } from "./commands/comman
 import { handlerLogin, handlerRegister, handlerUsers } from "./commands/users.js";
 import { handlerReset } from "./commands/handlerReset.js";
 import { handlerAgg } from "./commands/handlerAgg.js";
-import { handlerAddFeed, handlerFeeds } from "./commands/feeds.js";
+import { handlerAddFeed, handlerFeeds, handlerFollow, handlerFollowing } from "./commands/feeds.js";
 
 async function main() {
     const commandsRegistry: CommandsRegistry = {};
@@ -13,6 +13,9 @@ async function main() {
     registerCommand(commandsRegistry, 'agg', handlerAgg);
     registerCommand(commandsRegistry, 'addfeed', handlerAddFeed);
     registerCommand(commandsRegistry, 'feeds', handlerFeeds);
+    registerCommand(commandsRegistry, 'follow', handlerFollow);
+    registerCommand(commandsRegistry, 'following', handlerFollowing);
+
     const input = process.argv;
 
     if (input.length === 2) {
