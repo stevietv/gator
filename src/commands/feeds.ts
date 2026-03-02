@@ -3,16 +3,9 @@ import { createFeed, createFeedFollow, getAllFeeds, getFeedByUrl, getFeedFollows
 import { getUserById, getUserByName } from "src/lib/db/queries/users.js";
 import { Feed, User } from "src/lib/db/schema.js";
 
-export async function handlerAddFeed(cmdName: string, ...args: string[]) {
+export async function handlerAddFeed(cmdName: string, user: User, ...args: string[]) {
     if (args.length < 2) {
         throw new Error(`Command Usage: ${cmdName} <title> <url>`);
-    }
-
-    const currentUser = readConfig().currentUserName;
-    const user = await getUserByName(currentUser);
-
-    if (!user) {
-        throw new Error(`User ${currentUser} is not found`);
     }
 
     const title = args[0];
@@ -43,7 +36,7 @@ export async function handlerFeeds(cmdName: string, ...args: string[]) {
     }
 }
 
-export async function handlerFollow(cmdName: string, ...args: string[]) {
+export async function handlerFollow(cmdName: string, user: User, ...args: string[]) {
     if (args.length !== 1) {
         throw new Error(`Command Usage: ${cmdName} <url>`)
     }
@@ -55,28 +48,14 @@ export async function handlerFollow(cmdName: string, ...args: string[]) {
         throw new Error(`Feed with url '${url}' not found`)
     }
     
-    const currentUser = readConfig().currentUserName;
-    const user = await getUserByName(currentUser);
-
-    if (!user) {
-        throw new Error(`User ${currentUser} is not found`);
-    }
-
     const followedFeed = await createFeedFollow(user, feed);
 
     console.log(`Feed '${followedFeed.feeds.name}' followed by '${followedFeed.users.name}`)
 }
 
-export async function handlerFollowing(cmdName: string, ...args: string[]) {
+export async function handlerFollowing(cmdName: string, user: User, ...args: string[]) {
     if (args.length !== 0) {
         throw new Error(`Command Usage: ${cmdName}`)
-    }
-
-    const currentUser = readConfig().currentUserName;
-    const user = await getUserByName(currentUser);
-
-    if (!user) {
-        throw new Error(`User ${currentUser} is not found`);
     }
 
     const followedFeeds = await getFeedFollowsForUser(user);
