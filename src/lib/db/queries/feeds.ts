@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 
 import { db } from "../index.js"
 import { feeds, FeedFollows, feedFollows, User, Feed, users } from "../schema.js";
@@ -38,6 +38,16 @@ export async function createFeedFollow(user: User, feed: Feed) {
                                 .where(eq(feedFollows.id, newFeedFollow.id));
 
     return createdFeed[0];
+}
+
+export async function deleteFeedFollow(user:User, feed: Feed) {
+    const deletedFeed = await db.delete(feedFollows)
+                                .where(and(
+                                    eq(feedFollows.userId, user.id),
+                                    eq(feedFollows.feedId, feed.id)
+                                ))
+                                .returning();
+    return deletedFeed;    
 }
 
 export async function getFeedFollowsForUser(user: User) {

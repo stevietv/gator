@@ -1,5 +1,5 @@
 import { readConfig } from "src/config.js";
-import { createFeed, createFeedFollow, getAllFeeds, getFeedByUrl, getFeedFollowsForUser } from "src/lib/db/queries/feeds.js";
+import { createFeed, createFeedFollow, deleteFeedFollow, getAllFeeds, getFeedByUrl, getFeedFollowsForUser } from "src/lib/db/queries/feeds.js";
 import { getUserById, getUserByName } from "src/lib/db/queries/users.js";
 import { Feed, User } from "src/lib/db/schema.js";
 
@@ -53,6 +53,23 @@ export async function handlerFollow(cmdName: string, user: User, ...args: string
     console.log(`Feed '${followedFeed.feeds.name}' followed by '${followedFeed.users.name}`)
 }
 
+export async function handlerUnfollow(cmdName: string, user: User, ...args: string[]) {
+    if (args.length !== 1) {
+        throw new Error(`Command Usage: ${cmdName} <url>`)
+    }
+
+    const url = args[0];
+    const feed = await getFeedByUrl(url);
+
+    if (!feed) {
+        throw new Error(`Feed with url '${url}' not found`)
+    }
+
+    await deleteFeedFollow(user, feed);
+
+    console.log(`Feed '${feed.name}' unfollowed by '${user.name}`)
+}
+
 export async function handlerFollowing(cmdName: string, user: User, ...args: string[]) {
     if (args.length !== 0) {
         throw new Error(`Command Usage: ${cmdName}`)
@@ -71,6 +88,7 @@ export async function handlerFollowing(cmdName: string, user: User, ...args: str
     };
 
 }
+
 
 function printFeed(feed: Feed, user: User) {
   console.log(`* ID:       ${feed.id}`);
