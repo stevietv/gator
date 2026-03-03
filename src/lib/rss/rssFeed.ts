@@ -1,4 +1,6 @@
 import { XMLParser } from "fast-xml-parser";
+import { getNextFeedToFetch, markFeedFetched } from "../db/queries/feeds.js";
+import { error } from "node:console";
 
 export type RSSFeed = {
     channel: {
@@ -14,6 +16,24 @@ export type RSSItem = {
     link: string;
     description: string;
     pubDate: string;
+}
+
+export async function scrapeFeeds() {
+    const nextFeed = await getNextFeedToFetch();
+
+    if (!nextFeed) {
+        throw new Error("no feed to be fetched next");
+    }
+
+    const feed = await fetchFeed(nextFeed.url);
+
+    if (!feed) {
+        throw new Error(`unable to fetch feed with url ${nextFeed.url}`);
+    }
+
+    await markFeedFetched(nextFeed.id);
+
+    printFeedTitles(feed);
 }
 
 export async function fetchFeed(feedURL: string) {
@@ -99,5 +119,22 @@ function generateRSSItem(item: any): RSSItem | undefined {
     }
 
     return undefined;
+}
+
+function printFeedTitles(feed: RSSFeed) {
+    if (!feed) {
+        throw new Error("unable to print feed")
+    }
+
+    const feedItems = feed.channel.item;
+
+    if (feedItems.length === 0){
+        throw new Error(`Feed ${feed.channel.title} contains no items`);
+    }
+
+    console.log(`${feed.channel.title}:`)
+    for (let item of feedItems){
+        console.log(`  * ${item.title}`);
+    }
 }
 
