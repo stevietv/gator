@@ -154,13 +154,13 @@ async function saveFeedPosts(feed: RSSFeed, feedId: string) {
     }
 
     for (let item of feedItems) {
-        const result = await createPost(
-            item.title,
-            item.link,
-            item.description ?? '',
-            new Date(item.pubDate),
-            feedId,
-        )
+        const result = await createPost({
+            title: item.title,
+            url: item.link,
+            description: item.description ?? '',
+            publishedAt: new Date(item.pubDate),
+            feedId: feedId,
+    })
 
         if (result) {
             console.log(`saving post ${result.title} to database`);

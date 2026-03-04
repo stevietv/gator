@@ -1,22 +1,11 @@
 import { desc, eq, getTableColumns} from "drizzle-orm";
 import { db} from "../index.js"
-import { feedFollows, feeds, posts, Posts, User } from "../schema.js";
+import { feedFollows, feeds, NewPost, posts, Posts, User } from "../schema.js";
 
-export async function createPost(
-                        title: string,
-                        url: string, 
-                        description: string | null,
-                        publishedAt: Date,
-                        feedId: string
+export async function createPost(post: NewPost
                     ) {
     const [result] = await db.insert(posts)
-                             .values({
-                                title,
-                                url,
-                                description,
-                                publishedAt,
-                                feedId
-                            }).onConflictDoNothing()
+                             .values(post).onConflictDoNothing()
                             .returning();
     
     return result;

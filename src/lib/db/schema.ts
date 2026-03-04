@@ -54,3 +54,4 @@ export type User = typeof users.$inferSelect;
 export type Feed = typeof feeds.$inferSelect;
 export type FeedFollows = typeof feedFollows.$inferSelect;
 export type Posts = typeof posts.$inferSelect;
+export type NewPost = typeof posts.$inferInsert;
