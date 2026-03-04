@@ -1,7 +1,7 @@
 import { eq, and, sql } from "drizzle-orm";
 
 import { db } from "../index.js"
-import { feeds, FeedFollows, feedFollows, User, Feed, users } from "../schema.js";
+import { feeds, feedFollows, User, Feed, users } from "../schema.js";
 
 export async function createFeed(name: string, url: string, userId: string) {
     const [result] = await db.insert(feeds)

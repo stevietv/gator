@@ -4,6 +4,7 @@ import { handlerReset } from "./commands/handlerReset.js";
 import { handlerAgg } from "./commands/handlerAgg.js";
 import { handlerAddFeed, handlerFeeds, handlerFollow, handlerFollowing, handlerUnfollow } from "./commands/feeds.js";
 import { middlewareLoggedIn } from "./lib/middlewares.js";
+import { handlerBrowse } from "./commands/posts.js";
 
 async function main() {
     const commandsRegistry: CommandsRegistry = {};
@@ -17,7 +18,8 @@ async function main() {
     registerCommand(commandsRegistry, 'follow', middlewareLoggedIn(handlerFollow));
     registerCommand(commandsRegistry, 'unfollow', middlewareLoggedIn(handlerUnfollow));
     registerCommand(commandsRegistry, 'following', middlewareLoggedIn(handlerFollowing));
-    
+    registerCommand(commandsRegistry, 'browse', middlewareLoggedIn(handlerBrowse));
+
     const input = process.argv;
 
     if (input.length === 2) {

@@ -1,6 +1,6 @@
 import { XMLParser } from "fast-xml-parser";
-import { getNextFeedToFetch, markFeedFetched } from "../db/queries/feeds.js";
-import { error } from "node:console";
+import { getFeedByUrl, getNextFeedToFetch, markFeedFetched } from "../db/queries/feeds.js";
+import { createPost } from "../db/queries/posts.js";
 
 export type RSSFeed = {
     channel: {
@@ -25,15 +25,19 @@ export async function scrapeFeeds() {
         throw new Error("no feed to be fetched next");
     }
 
+    console.log(`Fetching new posts from ${nextFeed.name}`);
+
     const feed = await fetchFeed(nextFeed.url);
 
     if (!feed) {
-        throw new Error(`unable to fetch feed with url ${nextFeed.url}`);
+        console.log(`unable to fetch feed with url ${nextFeed.url}`);
+        return;
     }
 
     await markFeedFetched(nextFeed.id);
 
-    printFeedTitles(feed);
+    // printFeedTitles(feed);
+    await saveFeedPosts(feed, nextFeed.id);
 }
 
 export async function fetchFeed(feedURL: string) {
@@ -135,6 +139,32 @@ function printFeedTitles(feed: RSSFeed) {
     console.log(`${feed.channel.title}:`)
     for (let item of feedItems){
         console.log(`  * ${item.title}`);
+    }
+}
+
+async function saveFeedPosts(feed: RSSFeed, feedId: string) {
+    if (!feed) {
+        throw new Error("unable to print feed")
+    }
+
+    const feedItems = feed.channel.item;
+
+    if (feedItems.length === 0){
+        throw new Error(`Feed ${feed.channel.title} contains no items`);
+    }
+
+    for (let item of feedItems) {
+        const result = await createPost(
+            item.title,
+            item.link,
+            item.description ?? '',
+            new Date(item.pubDate),
+            feedId,
+        )
+
+        if (result) {
+            console.log(`saving post ${result.title} to database`);
+        }
     }
 }
 

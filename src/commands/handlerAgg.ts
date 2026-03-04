@@ -1,4 +1,4 @@
-import { fetchFeed, scrapeFeeds } from "src/lib/rss/rssFeed.js";
+import { scrapeFeeds } from "src/lib/rss/rssFeed.js";
 
 export async function handlerAgg(cmdName: string, ...args: string[]) {
     if (args.length !== 1) {
@@ -11,7 +11,7 @@ export async function handlerAgg(cmdName: string, ...args: string[]) {
     console.log(`Collecting feeds every ${durationStr}`);
 
     scrapeFeeds().catch(handleError);
-    
+   
     const interval = setInterval(() => {
         scrapeFeeds().catch((error) => {
             handleError(error)
@@ -27,8 +27,10 @@ export async function handlerAgg(cmdName: string, ...args: string[]) {
 });
 }
 
-function handleError(error: Error) {
-    throw new Error(`Error Encountered in aggregator cycles: ${error.message}`)
+function handleError(error: any) {
+    if (error instanceof Error) {
+        console.log(`Error Encountered in aggregator cycles: ${error.stack}`)
+    }
 }
 
 function parseDuration(durationStr: string) {
